@@ -43,8 +43,9 @@ def iter_features(start, end):
         yield f.loc[a:]
 
 
-def build_training_table(labels):
-    """All valid times with an anomaly within 30 min (covers every horizon) plus NEG_RATE of the other valid times."""
+def build_training_table(labels, path=TRAIN_PATH):
+    """All valid times with an anomaly within 30 min (covers every horizon) plus NEG_RATE of the other valid times.
+    Saved to `path` unless it is None."""
     rand = np.random.default_rng(0).random(len(labels)) < NEG_RATE
     keep = labels.valid & (labels.y_30 | rand)
     parts = []
@@ -53,7 +54,8 @@ def build_training_table(labels):
             parts.append(f[keep.reindex(f.index).to_numpy()])
         print(f'{year}: {sum(map(len, parts)):,} rows', flush=True)
     X = pd.concat(parts)
-    X.to_parquet(TRAIN_PATH)
+    if path:
+        X.to_parquet(path)
     return X
 
 

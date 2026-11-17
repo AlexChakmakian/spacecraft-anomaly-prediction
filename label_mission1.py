@@ -81,18 +81,23 @@ def load_labels(data_dir=OUT_DIR):
     return pd.read_parquet(f'{data_dir}/labels.parquet')
 
 
-def main():
-    events = load_events()
-    df = build_labels(events)
-    df.to_parquet(f'{OUT_DIR}/labels.parquet')
-
-    pos = df[df.valid & df.y_30]
+def event_table(events, labels):
+    """Add each event's number of valid positive times per horizon and the test block it falls in."""
+    pos = labels[labels.valid & labels.y_30]
     counts = pd.DataFrame({h: pos[pos.minutes_to_onset <= h].next_id.value_counts() for h in HORIZONS})
     events = events.join(counts.add_prefix('valid_pos_'))
     events['test_block'] = None
     for f in folds():
         in_test = events.onset.between(*f['test'], inclusive='left')
         events.loc[in_test, 'test_block'] = f['name']
+    return events
+
+
+def main():
+    events = load_events()
+    df = build_labels(events)
+    df.to_parquet(f'{OUT_DIR}/labels.parquet')
+    events = event_table(events, df)
     events.to_csv(f'{OUT_DIR}/events.csv')
 
     a = events[events.Category == 'Anomaly']

@@ -75,6 +75,17 @@ def bootstrap_ci(x, n=2000, seed=0):
     return tuple(np.percentile(means, [2.5, 97.5]))
 
 
+def paired_difference(a, b):
+    """Recall of a minus recall of b over the test anomalies both were scored on, with a 95% bootstrap CI.
+    Pairing by anomaly gives a much tighter interval than comparing the two recall intervals."""
+    keys = ['horizon', 'far_target']
+    caught = lambda pe: pe.set_index(keys, append=True).caught.astype(float)
+    g = (caught(a) - caught(b)).dropna().groupby(level=keys)
+    out = g.agg(events='size', recall_diff='mean')
+    out[['diff_lo', 'diff_hi']] = g.apply(bootstrap_ci).tolist()
+    return out
+
+
 def pool(per_event, summary, by=()):
     """Pool all folds: recall with a 95% bootstrap CI over events, median lead, and test false alarms per day."""
     keys = ['horizon', 'far_target', *by]

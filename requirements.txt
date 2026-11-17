@@ -1,0 +1,6 @@
+pandas==2.2.3
+numpy==2.2.5
+pyarrow==26.0.0
+matplotlib==3.11.2
+xgboost==3.4.1
+ipykernel==7.3.0
