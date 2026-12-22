@@ -3,3 +3,9 @@ cleaned/
 .ipynb_checkpoints/
 __pycache__/
 _tmp_*
+
+# Private thesis documents
+Thesis material/
+*.pdf
+*.pptx
+*.docx
