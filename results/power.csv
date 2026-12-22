@@ -1,0 +1,33 @@
+model,threshold,group,test,events,chance,catches_needed,real_warning_share_needed
+xgboost,fixed,all,single planned test,57,1.903,5,0.09
+xgboost,fixed,all,adjusted for 12 settings,57,1.903,6,0.11
+xgboost,fixed,class_3,single planned test,24,0.84945,4,0.2
+xgboost,fixed,class_3,adjusted for 12 settings,24,0.84945,4,0.19
+xgboost,fixed,class_7,single planned test,23,0.7721499999999999,3,0.15
+xgboost,fixed,class_7,adjusted for 12 settings,23,0.7721499999999999,4,0.21
+xgboost,fixed,other,single planned test,10,0.2814,2,0.25
+xgboost,fixed,other,adjusted for 12 settings,10,0.2814,3,0.37
+xgboost,last 90 days,all,single planned test,57,1.81895,5,0.09
+xgboost,last 90 days,all,adjusted for 12 settings,57,1.81895,6,0.11
+xgboost,last 90 days,class_3,single planned test,24,0.78085,3,0.15
+xgboost,last 90 days,class_3,adjusted for 12 settings,24,0.78085,4,0.2
+xgboost,last 90 days,class_7,single planned test,23,0.7263499999999997,3,0.16
+xgboost,last 90 days,class_7,adjusted for 12 settings,23,0.7263499999999997,4,0.21
+xgboost,last 90 days,other,single planned test,10,0.31175,2,0.25
+xgboost,last 90 days,other,adjusted for 12 settings,10,0.31175,3,0.37
+cnn,fixed,all,single planned test,57,19.55985,25,0.21
+cnn,fixed,all,adjusted for 12 settings,57,19.55985,27,0.27
+cnn,fixed,class_3,single planned test,24,7.00875,11,0.32
+cnn,fixed,class_3,adjusted for 12 settings,24,7.00875,12,0.38
+cnn,fixed,class_7,single planned test,23,8.1185,12,0.35000000000000003
+cnn,fixed,class_7,adjusted for 12 settings,23,8.1185,13,0.42
+cnn,fixed,other,single planned test,10,4.4326,8,0.72
+cnn,fixed,other,adjusted for 12 settings,10,4.4326,8,0.72
+cnn,last 90 days,all,single planned test,57,5.6964500000000005,11,0.15
+cnn,last 90 days,all,adjusted for 12 settings,57,5.6964500000000005,12,0.17
+cnn,last 90 days,class_3,single planned test,24,2.0435,5,0.2
+cnn,last 90 days,class_3,adjusted for 12 settings,24,2.0435,6,0.25
+cnn,last 90 days,class_7,single planned test,23,2.329,6,0.25
+cnn,last 90 days,class_7,adjusted for 12 settings,23,2.329,7,0.3
+cnn,last 90 days,other,single planned test,10,1.32395,4,0.41000000000000003
+cnn,last 90 days,other,adjusted for 12 settings,10,1.32395,5,0.52

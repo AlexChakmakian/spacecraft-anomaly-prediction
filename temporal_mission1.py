@@ -3,6 +3,7 @@
 Same folds, training rows and 60-minute input limit as XGBoost. Design fixed before looking at any test result:
 no tuning, a fixed number of epochs, and the average of three random seeds.
 Main test, chosen in advance: 30-minute horizon at a target of 1 false alarm per day.
+--hide-counters is experiment 1 in EXPERIMENTS.md: the network sees only the changes of counters, not their level.
 """
 
 import argparse
@@ -19,6 +20,7 @@ from features_mission1 import load_training_table
 from label_mission1 import HORIZONS, folds, load_labels
 
 SCORE_DIR = f'{OUT_DIR}/scores_cnn'
+NO_COUNTER_DIR = f'{OUT_DIR}/scores_cnn_no_counters'
 SEEDS = [0, 1, 2]
 EPOCHS, BATCH, LR = 8, 256, 1e-3
 WIDTH, DROPOUT = 32, 0.2
@@ -58,6 +60,12 @@ def scaling(x):
     std, change = np.nanstd(x[::20], axis=0), np.nanstd(x[1::20] - x[:-1:20][:len(x[1::20])], axis=0)
     fix = lambda s: np.where(np.isfinite(s) & (s > 1e-8), s, 1)
     return np.nan_to_num(np.nanmean(x[::20], axis=0)), fix(std), fix(change)
+
+
+def counters(x):
+    """Channels that change but never decrease in x. Their later levels always lie outside the training range."""
+    change = np.diff(x, axis=0)
+    return ~(change < 0).any(axis=0) & (change > 0).any(axis=0)
 
 
 def train(x, rows, y, stats, seed, epochs=EPOCHS):
@@ -100,14 +108,19 @@ def score(model, x, lo, hi, chunk=50000):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--fold', help='only this fold, e.g. test_2006_2007')
+    p.add_argument('--hide-counters', action='store_true')
     args = p.parse_args()
-    os.makedirs(SCORE_DIR, exist_ok=True)
+    score_dir = NO_COUNTER_DIR if args.hide_counters else SCORE_DIR
+    os.makedirs(score_dir, exist_ok=True)
     labels = load_labels()
     grid = labels.index
+    first_train_end = grid.searchsorted(next(iter(folds()))['train'][1])
     row_times = load_training_table(labels).index
     x = load_cleaned(grid[0], grid[-1])
     assert x.index.equals(grid)
-    x = x.to_numpy(np.float32)
+    channels, x = x.columns, x.to_numpy(np.float32)
+    hidden = counters(x[:first_train_end]) if args.hide_counters else np.zeros(len(channels), bool)
+    print('level hidden:', list(channels[hidden]), flush=True)
     for fold in folds():
         if args.fold and fold['name'] != args.fold:
             continue
@@ -115,6 +128,7 @@ def main():
         rows = grid.get_indexer(times)
         y = labels[[f'y_{h}' for h in HORIZONS]].iloc[rows].to_numpy(np.float32)
         stats = scaling(x[:grid.searchsorted(fold['train'][1])])
+        stats[1][hidden] = np.inf  # level / inf = 0
         lo, hi = grid.searchsorted(fold['calib'][0]), grid.searchsorted(fold['test'][1])
         out = {}
         for seed in SEEDS:
@@ -127,7 +141,7 @@ def main():
                   f'train {t1 - t0:.0f}s, score {time.time() - t1:.0f}s', flush=True)
         for h in HORIZONS:
             out[f'cnn_{h}'] = np.mean([out[f'cnn_seed{s}_{h}'] for s in SEEDS], axis=0)
-        pd.DataFrame(out, index=grid[lo:hi]).to_parquet(f'{SCORE_DIR}/{fold["name"]}.parquet')
+        pd.DataFrame(out, index=grid[lo:hi]).to_parquet(f'{score_dir}/{fold["name"]}.parquet')
 
 
 if __name__ == '__main__':
